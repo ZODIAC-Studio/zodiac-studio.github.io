@@ -1,0 +1,513 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ZODIAC — 3D Animation Studio</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Inter:wght@300;400;500&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+  :root{--black:#080808;--white:#F0EEE8;--yellow:#E8C840}
+  *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+  html{scroll-behavior:smooth}
+  body{background:var(--black);color:var(--white);font-family:'Inter',sans-serif;cursor:none;overflow-x:hidden}
+
+  /* CURSOR */
+  .cursor{position:fixed;width:12px;height:12px;background:var(--yellow);border-radius:50%;pointer-events:none;z-index:9999;transform:translate(-50%,-50%);mix-blend-mode:difference}
+  .cursor-ring{position:fixed;width:40px;height:40px;border:1px solid rgba(232,200,64,.5);border-radius:50%;pointer-events:none;z-index:9998;transform:translate(-50%,-50%)}
+
+  /* NAV */
+  nav{position:fixed;top:0;left:0;right:0;z-index:100;display:flex;align-items:center;justify-content:space-between;padding:1.5rem 2rem}
+  .nav-left,.nav-right{display:flex;gap:1.5rem}
+  .nav-center{position:absolute;left:50%;transform:translateX(-50%);font-family:'Anton',sans-serif;font-size:1.1rem;letter-spacing:.1em;color:var(--white)}
+  nav a{font-family:'Space Mono',monospace;font-size:.7rem;letter-spacing:.12em;text-transform:uppercase;color:var(--white);text-decoration:none;opacity:.7;transition:opacity .2s}
+  nav a:hover{opacity:1}
+
+  /* HERO */
+  .hero{position:relative;width:100vw;height:100vh;display:flex;align-items:center;justify-content:center;overflow:hidden}
+  .hero video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:0}
+  .hero-overlay{position:absolute;inset:0;background:linear-gradient(to bottom,rgba(8,8,8,.2),rgba(8,8,8,.05) 50%,rgba(8,8,8,.7));z-index:1}
+  .hero-name{position:relative;font-family:'Anton',sans-serif;font-size:clamp(4rem,10vw,11rem);color:var(--white);text-align:center;z-index:2;mix-blend-mode:difference;user-select:none;transition:transform .2s ease-out;will-change:transform}
+  .hero-meta-left{position:absolute;bottom:2rem;left:2rem;font-family:'Space Mono',monospace;font-size:.65rem;letter-spacing:.1em;opacity:.6;z-index:2}
+  .hero-meta-center{position:absolute;bottom:2rem;left:50%;transform:translateX(-50%);font-family:'Space Mono',monospace;font-size:.65rem;letter-spacing:.15em;text-transform:uppercase;opacity:.6;z-index:2}
+  .hero-meta-right{position:absolute;bottom:2rem;right:2rem;font-family:'Space Mono',monospace;font-size:.65rem;text-align:right;line-height:1.7;opacity:.6;z-index:2;text-transform:uppercase;max-width:200px}
+  .hero-cta{position:absolute;bottom:7rem;left:50%;transform:translateX(-50%);font-family:'Space Mono',monospace;font-size:.75rem;letter-spacing:.15em;color:var(--yellow);text-decoration:none;z-index:3;border:1px solid var(--yellow);padding:.6rem 1.4rem;transition:background .2s,color .2s;white-space:nowrap}
+  .hero-cta:hover{background:var(--yellow);color:var(--black)}
+
+  /* TICKER */
+  .ticker{overflow:hidden;background:var(--yellow);padding:.6rem 0;white-space:nowrap}
+  .ticker-inner{display:inline-flex;animation:tick 28s linear infinite}
+  .ticker:hover .ticker-inner,.footer-ticker:hover .ticker-inner{animation-play-state:paused}
+  .ticker span{font-family:'Space Mono',monospace;font-size:.65rem;font-weight:700;letter-spacing:.15em;text-transform:uppercase;color:var(--black);padding:0 2rem}
+  @keyframes tick{from{transform:translateX(0)}to{transform:translateX(-50%)}}
+
+  /* ABOUT */
+  .about{padding:8rem 2rem;max-width:1400px;margin:0 auto}
+  .section-label{font-family:'Space Mono',monospace;font-size:.65rem;letter-spacing:.15em;text-transform:uppercase;color:var(--yellow);margin-bottom:2.5rem}
+  .about-text{font-family:'Anton',sans-serif;font-size:clamp(2rem,4.5vw,5rem);line-height:1.05;color:var(--white)}
+  .about-text .dim{color:rgba(240,238,232,.22)}
+  .about-sub{margin-top:4rem;display:grid;grid-template-columns:1fr 1fr;gap:2rem;padding-top:3rem;border-top:1px solid rgba(255,255,255,.07)}
+  .about-sub p{font-size:.88rem;line-height:1.85;color:rgba(240,238,232,.45);max-width:420px}
+  .about-sub p{transition:color .3s,transform .35s cubic-bezier(.2,.8,.2,1)}
+  .about-sub p:hover{color:var(--white);transform:translateY(-5px)}
+
+  /* SECTION DIVIDER */
+  .section-divider{padding:5rem 2rem 2rem;max-width:1400px;margin:0 auto}
+  .section-divider h2{font-family:'Anton',sans-serif;font-size:clamp(2.5rem,5vw,6rem);color:var(--white);line-height:1}
+  .section-divider .sd-sub{font-family:'Space Mono',monospace;font-size:.65rem;letter-spacing:.15em;text-transform:uppercase;color:rgba(240,238,232,.3);margin-top:.75rem}
+
+  /* PORTFOLIO FULLSCREEN */
+  .portfolio-item{position:relative;width:100%;height:88vh;overflow:hidden;margin-bottom:4px}
+  .portfolio-item img,.portfolio-item video{width:100%;height:100%;object-fit:cover;display:block}
+  .portfolio-item img{filter:brightness(.8)}
+  .portfolio-item:hover img{transform:scale(1.03);transition:transform .9s ease}
+
+  /* DOCUMENTARY */
+  .doc-item{position:relative;width:100%;height:100vh;overflow:hidden;margin-bottom:4px;background:#000}
+  .doc-item video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:0}
+  .doc-item::after{content:"SCRUB THE FILM ↔";position:absolute;top:1.5rem;right:2rem;z-index:2;font: .58rem 'Space Mono',monospace;letter-spacing:.15em;color:#ffffff88;pointer-events:none}
+
+  /* OVERLAY */
+  .overlay{position:absolute;bottom:0;left:0;right:0;padding:3rem 2.5rem;background:linear-gradient(to top,rgba(0,0,0,.88),transparent);display:flex;align-items:flex-end;justify-content:space-between;z-index:2}
+  .p-title{font-family:'Space Mono',monospace;font-size:.7rem;letter-spacing:.2em;color:var(--yellow);text-transform:uppercase;margin-bottom:.4rem}
+  .p-desc{font-size:.85rem;color:rgba(240,238,232,.65);max-width:500px;line-height:1.65}
+  .p-num{font-family:'Space Mono',monospace;font-size:.65rem;color:rgba(240,238,232,.25);align-self:flex-end}
+
+  /* GRID 2 COL */
+  .grid-2{display:grid;grid-template-columns:1fr 1fr;gap:4px;margin-bottom:4px}
+  .grid-item{position:relative;height:60vh;overflow:hidden}
+  .grid-item img{width:100%;height:100%;object-fit:cover;display:block;filter:brightness(.8)}
+  .grid-item:hover img{transform:scale(1.03);transition:transform .9s ease}
+  .cinema-section .portfolio-item img,.cinema-section .grid-item img,.cinema-section .portrait-item img{transition:transform .25s ease-out,filter .3s}
+  .cinema-section .cinema-card:hover img{filter:brightness(1.05) saturate(1.1)}
+  .product-section .portfolio-item,.product-section .grid-item,.product-section .portrait-item{--light-x:50%;--light-y:50%}
+  .product-section .portfolio-item::before,.product-section .grid-item::before,.product-section .portrait-item::before{content:"";position:absolute;inset:0;z-index:1;pointer-events:none;background:radial-gradient(circle at var(--light-x) var(--light-y),rgba(255,255,255,.2),transparent 25%);opacity:0;transition:opacity .3s}
+  .product-section .portfolio-item:hover::before,.product-section .grid-item:hover::before,.product-section .portrait-item:hover::before{opacity:1}
+
+  /* PORTRAIT ROW */
+  .portrait-row{display:grid;grid-template-columns:1fr 2fr;gap:4px;margin-bottom:4px}
+  .portrait-item{position:relative;height:80vh;overflow:hidden;background:#000}
+  .portrait-item img,.portrait-item video{width:100%;height:100%;object-fit:cover;display:block;filter:brightness(.85)}
+  .portrait-sub{display:grid;grid-template-columns:1fr 1fr;gap:4px}
+  .portrait-sub .portrait-item{height:80vh}
+
+  /* SHOWREEL */
+  .showreel-wrap{background:radial-gradient(ellipse at 79% 48%,rgba(232,200,64,.11),transparent 39%),linear-gradient(110deg,#080808 0%,#10100c 54%,#070707 100%);display:grid;grid-template-columns:minmax(0,1.05fr) minmax(340px,.95fr);align-items:center;gap:clamp(2rem,6vw,8rem);width:100%;min-height:100vh;padding:clamp(3rem,6vw,6rem) clamp(2rem,7vw,8rem);position:relative;overflow:hidden;margin-bottom:4px;scroll-margin-top:80px}
+  .showreel-wrap::before{content:"";position:absolute;left:0;top:14%;bottom:14%;width:2px;background:linear-gradient(transparent,var(--yellow),transparent);opacity:.65}
+  .showreel-copy{position:relative;z-index:1;max-width:760px}
+  .showreel-kicker{display:flex;align-items:center;gap:1rem;color:var(--yellow);font-family:'Space Mono',monospace;font-size:.65rem;letter-spacing:.2em;text-transform:uppercase}
+  .showreel-kicker span:last-child{color:rgba(240,238,232,.35)}
+  .showreel-copy h2{font-family:'Anton',sans-serif;font-size:clamp(4.5rem,9vw,10rem);font-weight:400;line-height:.82;letter-spacing:-.02em;text-transform:uppercase;margin:2.4rem 0 1.6rem;position:relative;z-index:1}
+  .showreel-copy h2 span{color:var(--yellow)}
+  .showreel-lede{max-width:34rem;color:rgba(240,238,232,.62);font-size:1rem;line-height:1.75;margin:0}
+  .showreel-stamp{position:absolute;top:2.2rem;right:-1rem;color:rgba(240,238,232,.035);font-family:'Anton',sans-serif;font-size:clamp(10rem,20vw,22rem);line-height:.7;pointer-events:none;user-select:none}
+  .showreel-foot{display:flex;align-items:center;flex-wrap:wrap;gap:1.5rem;border-top:1px solid rgba(240,238,232,.12);padding-top:1.3rem;margin-top:2.5rem}
+  .showreel-meta{font-family:'Space Mono',monospace;font-size:.58rem;letter-spacing:.14em;color:rgba(240,238,232,.38);text-transform:uppercase}
+  .showreel-cta{display:inline-flex;align-items:center;gap:.8rem;padding:.8rem 1rem;border:1px solid rgba(232,200,64,.5);color:var(--white);font-family:'Space Mono',monospace;font-size:.63rem;letter-spacing:.12em;text-transform:uppercase;transition:background .25s,color .25s}
+  .showreel-cta:hover{background:var(--yellow);color:var(--black)}
+  .showreel-cta span{color:var(--yellow)}
+  .showreel-cta:hover span{color:var(--black)}
+  .showreel-frame{position:relative;display:grid;place-items:center;min-height:82vh;border:1px solid rgba(240,238,232,.08);background:radial-gradient(ellipse at center,rgba(232,200,64,.09),transparent 68%),rgba(0,0,0,.25)}
+  .showreel-frame::before{content:"";position:absolute;inset:1rem;border:1px solid rgba(240,238,232,.045);pointer-events:none}
+  .showreel-frame video{position:relative;z-index:1;height:min(82vh,860px);width:auto;max-width:100%;aspect-ratio:9/16;object-fit:contain;display:block;box-shadow:0 28px 90px rgba(0,0,0,.6)}
+  .showreel-frame video{transition:transform .18s ease-out;will-change:transform}
+  .showreel-frame-label{position:absolute;z-index:2;right:1.5rem;top:1.5rem;font-family:'Space Mono',monospace;font-size:.58rem;letter-spacing:.16em;color:rgba(240,238,232,.38)}
+  .ai-work{padding:7rem clamp(1.25rem,7vw,8rem);background:#0a0a0a;border-top:1px solid rgba(255,255,255,.06)}
+  .ai-work-head{display:flex;justify-content:space-between;align-items:end;gap:2rem;margin-bottom:2rem}
+  .ai-work h2{font-family:'Anton',sans-serif;font-size:clamp(3rem,7vw,7rem);line-height:.9;text-transform:uppercase;margin:.8rem 0 0}
+  .ai-work-copy{max-width:26rem;color:rgba(240,238,232,.55);font-size:.9rem;line-height:1.7}
+  .ai-work video{display:block;width:100%;max-height:78vh;object-fit:contain;background:#000;border:0;opacity:.88;transition:opacity .7s ease}
+  .ai-work video.is-playing{opacity:1}
+  .ai-title{display:flex;align-items:center;gap:.015em;min-height:.9em;perspective:700px;touch-action:pan-y;cursor:crosshair}
+  .ai-title span{display:inline-block;position:relative;transform:translate3d(var(--dx,0),var(--dy,0),var(--dz,0)) rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg));transition:transform .48s cubic-bezier(.16,1,.3,1),color .25s,text-shadow .25s;will-change:transform}
+  .ai-title span.space{width:.25em}
+  .ai-title.is-field span{color:var(--yellow);text-shadow:0 0 24px #e8c84066}
+
+  /* SERVICES */
+  .services{padding:6rem 2rem;border-top:1px solid rgba(255,255,255,.05)}
+  .services-grid{display:grid;grid-template-columns:repeat(3,1fr);margin-top:4rem}
+  .service-item{padding:3rem 2rem;border-right:1px solid rgba(255,255,255,.06);transition:background .3s}
+  .service-item:last-child{border-right:none}
+  .service-item:hover{background:rgba(232,200,64,.03)}
+  .service-item{position:relative;overflow:hidden;cursor:pointer;transition:background .35s,transform .35s}
+  .service-item::after{content:"↗";position:absolute;right:1.5rem;top:1rem;font:1.2rem 'Space Mono',monospace;color:var(--yellow);opacity:0;transform:translate(-8px,8px);transition:all .3s}
+  .service-item:hover::after,.service-item.is-selected::after{opacity:1;transform:translate(0,0)}
+  .service-item.is-selected{background:rgba(232,200,64,.07);transform:translateY(-6px)}
+  .service-num{font-family:'Space Mono',monospace;font-size:.6rem;color:var(--yellow);margin-bottom:1.5rem}
+  .service-name{font-family:'Anton',sans-serif;font-size:1.8rem;color:var(--white);margin-bottom:1rem;line-height:1.1}
+  .service-desc{font-size:.86rem;color:rgba(240,238,232,.62);line-height:1.85;margin-bottom:1.5rem}
+  .service-focus{font-family:'Space Mono',monospace;font-size:.58rem;letter-spacing:.12em;color:var(--yellow);text-transform:uppercase}
+
+  /* CTA */
+  .cta{background:var(--yellow);padding:7rem 2rem}
+  .cta h2{font-family:'Anton',sans-serif;font-size:clamp(3rem,8vw,9rem);line-height:.9;color:var(--black);letter-spacing:-.02em;margin-bottom:3rem}
+  .cta h2 span{display:inline-block;transition:transform .35s cubic-bezier(.2,.8,.2,1)}
+  .cta h2:hover span{transform:translateY(-.08em) rotate(-1deg)}
+  .cta-bottom{display:grid;grid-template-columns:1fr 1fr 1fr;gap:2rem;padding-top:3rem;border-top:1px solid rgba(0,0,0,.12)}
+  .cta-bottom p{font-size:.85rem;color:rgba(0,0,0,.55);line-height:1.75;max-width:300px}
+  .cta-links,.cta-nav{display:flex;flex-direction:column;gap:.5rem}
+  .cta-links a,.cta-nav a{font-family:'Anton',sans-serif;font-size:1.5rem;color:var(--black);text-decoration:none;transition:opacity .2s}
+  .cta-links a{display:flex;align-items:center;gap:.4rem}
+  .cta-links a::after{content:'↗';font-size:1rem}
+  .cta-links a:hover{opacity:.5}
+  .cta-nav a{opacity:.35}
+  .cta-nav a:hover{opacity:1}
+
+  /* FOOTER */
+  .footer-ticker{background:var(--black);padding:.8rem 0;overflow:hidden;border-top:1px solid rgba(255,255,255,.04)}
+  .footer-ticker .ticker-inner{animation-duration:35s}
+  .footer-ticker span{font-family:'Space Mono',monospace;font-size:.6rem;letter-spacing:.12em;text-transform:uppercase;color:rgba(240,238,232,.18);padding:0 2rem}
+
+  @media(max-width:768px){
+    .hero-name{font-size:clamp(3.5rem,18vw,7rem)}
+    .services-grid,.cta-bottom,.about-sub,.grid-2,.portrait-row{grid-template-columns:1fr}
+    .service-item{border-right:none;border-bottom:1px solid rgba(255,255,255,.06)}
+    .hero-meta-right{display:none}
+    .grid-item,.portrait-item{height:50vw}
+    .showreel-wrap{grid-template-columns:1fr;gap:2.5rem;min-height:auto;padding:5rem 1.25rem 2rem}
+    .showreel-copy{padding:0 .25rem}
+    .showreel-copy h2{font-size:clamp(4rem,17vw,7rem);margin:1.8rem 0 1.2rem}
+    .showreel-stamp{top:1.8rem;right:.25rem;font-size:clamp(9rem,36vw,14rem)}
+    .showreel-foot{gap:1rem;margin-top:1.75rem}
+    .showreel-frame{min-height:auto;padding:1rem}
+    .showreel-frame video{height:min(76vh,720px)}
+    .showreel-frame-label{top:1.25rem;right:1.25rem}
+    .ai-work{padding:5rem 1.25rem 3rem}
+    .ai-work-head{display:grid;grid-template-columns:1fr auto;align-items:center;gap:1rem}
+    .ai-title{font-size:clamp(3.4rem,15vw,6rem)!important}
+  }
+</style>
+</head>
+<body>
+<div class="cursor" id="cursor"></div>
+<div class="cursor-ring" id="ring"></div>
+
+<nav>
+  <div class="nav-left">
+    <a href="#work">Work</a>
+    <a href="https://mail.google.com/mail/?view=cm&fs=1&to=workofzodiac@gmail.com" target="_blank">Mail</a>
+  </div>
+  <div class="nav-center">ZODIAC</div>
+  <div class="nav-right">
+    <a href="#about">Info</a>
+    <a href="#services">Services</a>
+    <a href="#contact">Contact</a>
+  </div>
+</nav>
+
+<!-- HERO -->
+<section class="hero">
+  <video autoplay muted loop playsinline preload="metadata" poster="poster-hero.jpg">
+    <source src="spacesationfilm-hq.mp4" type="video/mp4">
+  </video>
+  <div class="hero-overlay"></div>
+  <h1 class="hero-name">ZODIAC</h1>
+  <div class="hero-meta-left" id="clock">00 : 00 : 00</div>
+  <div class="hero-meta-center">NEW DELHI — INDIA</div>
+  <div class="hero-meta-right">3D ARTIST & ANIMATOR<br>BLENDER & UNREAL ENGINE<br>NO SHOOT NEEDED</div>
+  <a class="hero-cta" href="#work">[View Work]</a>
+</section>
+
+<!-- TICKER -->
+<div class="ticker">
+  <div class="ticker-inner">
+    <span>PHOTOREAL 3D ANIMATION</span><span>•</span><span>BLENDER & UNREAL ENGINE</span><span>•</span><span>NO PHYSICAL SHOOT NEEDED</span><span>•</span><span>PRODUCT DEMOS</span><span>•</span><span>CINEMATIC ENVIRONMENTS</span><span>•</span><span>AVAILABLE FOR PROJECTS</span><span>•</span>
+    <span>PHOTOREAL 3D ANIMATION</span><span>•</span><span>BLENDER & UNREAL ENGINE</span><span>•</span><span>NO PHYSICAL SHOOT NEEDED</span><span>•</span><span>PRODUCT DEMOS</span><span>•</span><span>CINEMATIC ENVIRONMENTS</span><span>•</span><span>AVAILABLE FOR PROJECTS</span><span>•</span>
+  </div>
+</div>
+
+<!-- ABOUT -->
+<section class="about" id="about">
+  <div class="section-label">About Me</div>
+  <p class="about-text">
+    3D artist making things look <span style="color:var(--yellow)">impossibly real.</span>
+    <span class="dim"> I build photoreal product animations and cinematic environments in Blender and Unreal Engine —</span>
+    no studio, no shoot, no logistics.
+  </p>
+  <div class="about-sub">
+    <p>Based in New Delhi, working globally. I help hardware brands, Kickstarter campaigns, and product studios create launch videos that convert — faster and cheaper than traditional production.</p>
+    <p>My toolkit is Blender with Cycles rendering and Unreal Engine for real-time cinematic output. Atmosphere is everything I care about in a 3D scene.</p>
+  </div>
+</section>
+
+<!-- WORK -->
+<div id="work"></div>
+
+<!-- 3D DOCUMENTARY -->
+<div class="section-divider">
+  <div class="section-label">Featured</div>
+  <h2>3D Documentary</h2>
+  <div class="sd-sub">Cinematic storytelling — Blender & Unreal Engine</div>
+</div>
+<div class="doc-item">
+  <video autoplay muted loop playsinline preload="none" data-lazy-video poster="poster-documentary.jpg">
+    <source data-src="3d%20documentory.mp4" type="video/mp4">
+  </video>
+  <div class="overlay">
+    <div><div class="p-title">3D Documentary</div><div class="p-desc">A cinematic documentary rendered entirely in 3D. Atmospheric storytelling through light, environment, and motion.</div></div>
+    <div class="p-num">01</div>
+  </div>
+</div>
+
+<section class="cinema-section" id="cinematics">
+<!-- CINEMATICS -->
+<div class="section-divider">
+  <div class="section-label">Cinematics</div>
+  <h2>Environments & Atmosphere</h2>
+  <div class="sd-sub">Unreal Engine 5 & Blender — 2024–2025</div>
+</div>
+
+<div class="portrait-row">
+  <div class="portrait-item">
+    <img class="cinema-card" src="cinematic1.jpg" alt="Night Drive" loading="lazy" decoding="async">
+    <div class="overlay"><div><div class="p-title">Night Drive</div><div class="p-desc">Cinematic night scene — volumetric fog, city lights, atmospheric depth.</div></div></div>
+  </div>
+  <div class="portrait-item">
+    <img class="cinema-card" src="cinematic2.jpg" alt="The Classroom" loading="lazy" decoding="async">
+    <div class="overlay"><div><div class="p-title">The Classroom</div><div class="p-desc">Warm afternoon light study. Interior environment with natural light simulation.</div></div><div class="p-num">02</div></div>
+  </div>
+</div>
+
+<div class="grid-2">
+  <div class="grid-item">
+    <img class="cinema-card" src="cinematic3.jpg" alt="Earth Study I" loading="lazy" decoding="async">
+    <div class="overlay"><div><div class="p-title">Earth Study I</div><div class="p-desc">Photoreal planetary render — atmosphere, cloud systems, surface detail.</div></div><div class="p-num">03</div></div>
+  </div>
+  <div class="grid-item">
+    <img class="cinema-card" src="cinematic4.jpg" alt="Earth Study II" loading="lazy" decoding="async">
+    <div class="overlay"><div><div class="p-title">Earth Study II</div><div class="p-desc">Night side of Earth — city lights, sunrise rim lighting, lens flare.</div></div><div class="p-num">04</div></div>
+  </div>
+</div>
+
+<div class="portfolio-item">
+  <img class="cinema-card" src="cinematic5.jpg" alt="Into the Unknown" loading="lazy" decoding="async">
+  <div class="overlay"><div><div class="p-title">Into the Unknown</div><div class="p-desc">Fantasy environment — cherry blossoms, torii gate, volumetric golden hour. Unreal Engine 5.</div></div><div class="p-num">05</div></div>
+</div>
+</section>
+
+<!-- SHOWREEL -->
+<div class="showreel-wrap" id="showreel">
+  <div class="showreel-copy">
+    <div class="showreel-kicker"><span>Showreel</span><span>2024 — 2025</span></div>
+    <div class="showreel-stamp" aria-hidden="true">SR</div>
+    <h2>Selected<br><span>Works</span></h2>
+    <p class="showreel-lede">A collection of 3D animation and cinematic environment work — Blender & Unreal Engine.</p>
+    <div class="showreel-foot">
+      <span class="showreel-meta">3D motion · environments · product films</span>
+      <a class="showreel-cta" href="#contact">Start a project <span>↗</span></a>
+    </div>
+  </div>
+  <div class="showreel-frame">
+    <div class="showreel-frame-label">SHOWREEL 2025</div>
+    <video autoplay muted loop playsinline preload="none" data-lazy-video poster="poster-showreel.jpg">
+      <source data-src="showreelq_1d.mp4" type="video/mp4">
+    </video>
+  </div>
+</div>
+
+<section class="ai-work" id="ai-work">
+  <div class="ai-work-head">
+    <div><div class="section-label">AI / Experimental · move through the field</div><h2 class="ai-title" aria-label="AI Work"><span>A</span><span>I</span><span class="space" aria-hidden="true"></span><span>W</span><span>O</span><span>R</span><span>K</span></h2><p class="ai-work-copy">An experimental visual reel exploring AI-assisted image making, motion, and cinematic design.</p></div>
+  </div>
+  <video autoplay muted loop playsinline preload="none" poster="poster-showreel.jpg" data-ai-reel>
+    <source src="ai-work-reel.mp4" type="video/mp4">
+  </video>
+</section>
+
+<section class="product-section" id="product-modeling">
+<!-- PRODUCT MODELING -->
+<div class="section-divider">
+  <div class="section-label">Product Modeling</div>
+  <h2>Photoreal Products</h2>
+  <div class="sd-sub">Blender Cycles — no physical shoot</div>
+</div>
+
+<div class="portfolio-item">
+  <img src="product_modeling2_2.jpg" alt="Cookware Campaign" loading="lazy" decoding="async">
+  <div class="overlay"><div><div class="p-title">Cookware Campaign</div><div class="p-desc">Full product render series for a kitchenware brand. Photoreal materials, studio lighting — Blender Cycles.</div></div><div class="p-num">06</div></div>
+</div>
+
+<div class="grid-2">
+  <div class="grid-item">
+    <img src="product_modeling.jpg" alt="Layer by Layer" loading="lazy" decoding="async">
+    <div class="overlay"><div><div class="p-title">Layer by Layer</div><div class="p-desc">Product exploder animation showing internal construction of a premium cookware piece.</div></div><div class="p-num">07</div></div>
+  </div>
+  <div class="grid-item">
+    <img src="decathlon.jpg" alt="Decathlon sporting goods in a 3D retail environment" loading="lazy" decoding="async">
+    <div class="overlay"><div><div class="p-title">Decathlon</div><div class="p-desc">3D campaign visual pairing a sculptural retail setting with floating sports products.</div></div><div class="p-num">08</div></div>
+  </div>
+</div>
+
+<div class="portrait-row">
+  <div class="portrait-item">
+    <video autoplay muted loop playsinline preload="none" data-lazy-video poster="poster-product.jpg">
+      <source data-src="preview%201.mp4" type="video/mp4">
+    </video>
+    <div class="overlay"><div><div class="p-title">Elysian</div><div class="p-desc">Tracking card animation — cinematic lighting, Blender Cycles.</div></div><div class="p-num">09</div></div>
+  </div>
+  <div class="portrait-sub">
+    <div class="portrait-item">
+      <img src="clo3d-fashion.png" alt="CLO 3D fashion garment and pattern design" loading="lazy" decoding="async">
+      <div class="overlay"><div><div class="p-title">CLO 3D Fashion</div><div class="p-desc">Digital garment development in CLO 3D, combining virtual draping, pattern design, and detailed surface artwork.</div></div><div class="p-num">10</div></div>
+    </div>
+    <div class="portrait-item">
+      <img src="product_modeling_5.jpg" alt="Detail Shot" loading="lazy" decoding="async">
+      <div class="overlay"><div><div class="p-title">Detail Shot</div><div class="p-desc">Macro product render — brush head close-up with micro detail.</div></div><div class="p-num">11</div></div>
+    </div>
+  </div>
+</div>
+</section>
+
+<!-- SERVICES -->
+<section class="services" id="services">
+  <div class="section-label">What I Do</div>
+  <div class="services-grid">
+    <div class="service-item">
+      <div class="service-num">01</div>
+      <div class="service-name">Product<br>Renders</div>
+      <div class="service-desc">Photoreal product imagery shaped through precise modelling, materials, and studio lighting for campaigns, ecommerce, and brand storytelling.</div>
+      <div class="service-focus">Stills · Product Visualization</div>
+    </div>
+    <div class="service-item">
+      <div class="service-num">02</div>
+      <div class="service-name">Product<br>Animation</div>
+      <div class="service-desc">Purposeful product films that bring form, function, and detail into motion for launches, campaigns, and digital platforms.</div>
+      <div class="service-focus">Motion · Product Films</div>
+    </div>
+    <div class="service-item">
+      <div class="service-num">03</div>
+      <div class="service-name">Cinematic<br>Environments</div>
+      <div class="service-desc">Atmospheric 3D environments and cinematic sequences, developed in Blender and Unreal Engine from composition through final render.</div>
+      <div class="service-focus">Environments · Cinematic 3D</div>
+    </div>
+  </div>
+</section>
+
+<!-- CTA -->
+<section class="cta" id="contact">
+  <h2><span>Let's make</span><br><span>something</span><br><span>real. ☺</span></h2>
+  <div class="cta-bottom">
+    <p>Available for freelance projects, product campaigns, and Kickstarter launches. Based in New Delhi, open to international work.</p>
+    <div class="cta-links">
+      <a href="https://mail.google.com/mail/?view=cm&fs=1&to=workofzodiac@gmail.com" target="_blank">Mail</a>
+      <a href="https://www.instagram.com/___zodiacc___/" target="_blank">Instagram</a>
+      <a href="https://contra.com/studio/zodiac" target="_blank">Contra</a>
+      <a href="https://linktr.ee/anurag__.___" target="_blank">Linktree</a>
+    </div>
+    <div class="cta-nav">
+      <a href="#work">Work</a>
+      <a href="#about">Info</a>
+      <a href="#services">Services</a>
+      <a href="#contact">Contact</a>
+    </div>
+  </div>
+</section>
+
+<!-- FOOTER TICKER -->
+<div class="footer-ticker">
+  <div class="ticker-inner">
+    <span>MEANINGFUL WORK ONLY</span><span>•</span><span>OPEN TO CREATIVE COLLABORATIONS</span><span>•</span><span>BASED IN NEW DELHI WORKING GLOBALLY</span><span>•</span><span>ALWAYS LEARNING ALWAYS BUILDING</span><span>•</span><span>FOCUSED ON ATMOSPHERE AND CRAFT</span><span>•</span>
+    <span>MEANINGFUL WORK ONLY</span><span>•</span><span>OPEN TO CREATIVE COLLABORATIONS</span><span>•</span><span>BASED IN NEW DELHI WORKING GLOBALLY</span><span>•</span><span>ALWAYS LEARNING ALWAYS BUILDING</span><span>•</span><span>FOCUSED ON ATMOSPHERE AND CRAFT</span><span>•</span>
+  </div>
+</div>
+
+<script>
+  const cur=document.getElementById('cursor'),ring=document.getElementById('ring');
+  document.addEventListener('mousemove',e=>{const p=`translate3d(${e.clientX}px,${e.clientY}px,0)`;cur.style.left='0';cur.style.top='0';ring.style.left='0';ring.style.top='0';cur.style.transform=`${p} translate(-50%,-50%)`;ring.style.transform=`${p} translate(-50%,-50%)`},{passive:true});
+  document.querySelectorAll('a,button').forEach(el=>{
+    el.addEventListener('mouseenter',()=>{cur.style.width='20px';cur.style.height='20px';ring.style.width='60px';ring.style.height='60px';ring.style.borderColor='var(--yellow)'});
+    el.addEventListener('mouseleave',()=>{cur.style.width='12px';cur.style.height='12px';ring.style.width='40px';ring.style.height='40px';ring.style.borderColor='rgba(232,200,64,.5)'});
+  });
+  function tick(){const n=new Date(),h=String(n.getHours()).padStart(2,'0'),m=String(n.getMinutes()).padStart(2,'0'),s=String(n.getSeconds()).padStart(2,'0');document.getElementById('clock').textContent=h+' : '+m+' : '+s}
+  tick();setInterval(tick,1000);
+
+  const lazyVideos = Array.from(document.querySelectorAll('video[data-lazy-video]'));
+  function loadVideo(video) {
+    let hasNewSource = false;
+    video.querySelectorAll('source[data-src]').forEach(source => {
+      source.src = source.dataset.src;
+      source.removeAttribute('data-src');
+      hasNewSource = true;
+    });
+    if (hasNewSource) video.load();
+  }
+  if ('IntersectionObserver' in window) {
+    const videoObserver = new IntersectionObserver(entries => {
+      entries.forEach(entry => {
+        const video = entry.target;
+        if (entry.isIntersecting) {
+          loadVideo(video);
+          const playback = video.play();
+          if (playback && typeof playback.catch === 'function') playback.catch(() => {});
+        } else {
+          video.pause();
+        }
+      });
+    }, { rootMargin: '350px 0px' });
+    lazyVideos.forEach(video => videoObserver.observe(video));
+  } else {
+    lazyVideos.forEach(video => {
+      loadVideo(video);
+      const playback = video.play();
+      if (playback && typeof playback.catch === 'function') playback.catch(() => {});
+    });
+  }
+
+  const aiReel = document.querySelector('[data-ai-reel]');
+  if (aiReel && 'IntersectionObserver' in window) {
+    let requested = false;
+    const aiObserver = new IntersectionObserver(entries => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting) {
+          if (!requested) { requested = true; aiReel.preload = 'auto'; aiReel.load(); }
+          aiReel.play().then(() => aiReel.classList.add('is-playing')).catch(() => {});
+        } else {
+          aiReel.pause();
+          aiReel.classList.remove('is-playing');
+        }
+      });
+    }, { rootMargin: '850px 0px', threshold: 0.05 });
+    aiObserver.observe(aiReel);
+  } else if (aiReel) {
+    aiReel.play().catch(() => {});
+  }
+  const aiTitle = document.querySelector('.ai-title');
+  if (aiTitle) {
+    const glyphs = Array.from(aiTitle.querySelectorAll('span:not(.space)'));
+    aiTitle.addEventListener('pointermove', e => {
+      aiTitle.classList.add('is-field');
+      const rect = aiTitle.getBoundingClientRect();
+      glyphs.forEach((glyph, i) => {
+        const b = glyph.getBoundingClientRect(), dx = b.left + b.width/2 - e.clientX, dy = b.top + b.height/2 - e.clientY;
+        const d = Math.hypot(dx,dy), force = Math.max(0,1-d/150), angle = Math.atan2(dy,dx);
+        const scatter = ((i%2)?1:-1) * force * 30;
+        glyph.style.setProperty('--dx', `${Math.cos(angle)*force*58}px`);
+        glyph.style.setProperty('--dy', `${Math.sin(angle)*force*58}px`);
+        glyph.style.setProperty('--dz', `${force*95+scatter}px`);
+        glyph.style.setProperty('--rx', `${Math.sin(angle)*force*32}deg`);
+        glyph.style.setProperty('--ry', `${Math.cos(angle)*force*32}deg`);
+      });
+    }, {passive:true});
+    aiTitle.addEventListener('pointerleave', () => {
+      aiTitle.classList.remove('is-field');
+      glyphs.forEach(glyph => ['--dx','--dy','--dz','--rx','--ry'].forEach(v => glyph.style.removeProperty(v)));
+    });
+  }
+  const hero = document.querySelector('.hero'), heroName = document.querySelector('.hero-name');
+  if (hero && heroName && matchMedia('(pointer:fine)').matches) {
+    hero.addEventListener('pointermove', e => {
+      const r = hero.getBoundingClientRect(), x=(e.clientX-r.left)/r.width-.5, y=(e.clientY-r.top)/r.height-.5;
+      heroName.style.transform=`translate3d(${x*14}px,${y*10}px,0) rotateX(${-y*2}deg) rotateY(${x*3}deg)`;
+    }, {passive:true});
+    hero.addEventListener('pointerleave',()=>heroName.style.transform='');
+  }
+  const docItem=document.querySelector('.doc-item'),docVideo=docItem?.querySelector('video');
+  if(docItem&&docVideo){let scrubbing=false;docItem.addEventListener('pointerdown',e=>{scrubbing=true;docItem.setPointerCapture(e.pointerId);});docItem.addEventListener('pointerup',()=>scrubbing=false);docItem.addEventListener('pointercancel',()=>scrubbing=false);docItem.addEventListener('pointermove',e=>{if(!scrubbing||!Number.isFinite(docVideo.duration))return;const r=docItem.getBoundingClientRect();docVideo.currentTime=Math.max(0,Math.min(.999,(e.clientX-r.left)/r.width))*docVideo.duration;});}
+  document.querySelectorAll('.cinema-section .cinema-card').forEach(img=>{const card=img.closest('.portfolio-item,.grid-item,.portrait-item');if(!card)return;card.addEventListener('pointermove',e=>{const r=card.getBoundingClientRect(),x=(e.clientX-r.left)/r.width-.5,y=(e.clientY-r.top)/r.height-.5;img.style.transform=`scale(1.045) translate3d(${x*-12}px,${y*-10}px,0)`},{passive:true});card.addEventListener('pointerleave',()=>img.style.transform='');});
+  document.querySelectorAll('.product-section .portfolio-item,.product-section .grid-item,.product-section .portrait-item').forEach(card=>card.addEventListener('pointermove',e=>{const r=card.getBoundingClientRect();card.style.setProperty('--light-x',`${(e.clientX-r.left)/r.width*100}%`);card.style.setProperty('--light-y',`${(e.clientY-r.top)/r.height*100}%`);},{passive:true}));
+  const reel=document.querySelector('.showreel-frame');const reelVideo=reel?.querySelector('video');if(reel&&reelVideo)reel.addEventListener('pointermove',e=>{const r=reel.getBoundingClientRect();reelVideo.style.transform=`perspective(900px) rotateX(${((e.clientY-r.top)/r.height-.5)*-3}deg) rotateY(${((e.clientX-r.left)/r.width-.5)*3}deg)`},{passive:true});
+  document.querySelectorAll('.service-item').forEach(card=>{card.setAttribute('role','button');card.tabIndex=0;const activate=()=>{document.querySelectorAll('.service-item').forEach(item=>{item.classList.toggle('is-selected',item===card);item.setAttribute('aria-pressed',item===card?'true':'false');});};card.addEventListener('click',activate);card.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();activate();}});});
+</script>
+</body>
+</html>
