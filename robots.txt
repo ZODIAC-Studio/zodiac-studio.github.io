@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://anuraggautam107-ux.github.io/zodiac-web/sitemap.xml
